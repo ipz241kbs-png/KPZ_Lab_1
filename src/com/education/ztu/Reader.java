@@ -17,14 +17,7 @@ public class Reader extends Thread {
             System.out.println("Введіть рядок (exit для завершення):");
             String line = scanner.nextLine();
 
-            synchronized (data) {
-                data.text = line;
-                data.ready = true;
-                if (line.equals("exit")) {
-                    data.finished = true;
-                }
-                data.notify();
-            }
+            this.data.put(line);
 
             if (line.equals("exit")) {
                 break;
