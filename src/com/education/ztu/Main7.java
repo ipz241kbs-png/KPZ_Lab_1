@@ -9,8 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 public class Main7 {
-
-    static final int SIZE = 1_000_000;
+    static final int SIZE = 1000000;
     static final int THREADS = 5;
 
     static int digitSum(int number) {
@@ -23,55 +22,57 @@ public class Main7 {
     }
 
     public static void main(String[] args) {
-        int[] array = new int[SIZE];
-        Random random = new Random();
+        int[] array = createArray(SIZE);
+        System.out.println("Масив заповнено, елементів: " + array.length);
+        sumSingleThread(array);
+        sumMultiThread(array);
+    }
 
-        for (int i = 0; i < SIZE; i++) {
+    static int[] createArray(int size) {
+        int[] array = new int[size];
+        Random random = new Random();
+        for (int i = 0; i < size; i++) {
             array[i] = random.nextInt(1000);
         }
+        return array;
+    }
 
-        System.out.println("Масив заповнено, елементів: " + array.length);
-
-        // Однопотоковий варіант
-        long startSingle = System.currentTimeMillis();
-
-        long sumSingle = 0;
-        for (int i = 0; i < array.length; i++) {
-            sumSingle += digitSum(array[i]);
+    static void sumSingleThread(int[] array) {
+        long start = System.currentTimeMillis();
+        long sum = 0L;
+        for (int value : array) {
+            sum += digitSum(value);
         }
+        long end = System.currentTimeMillis();
+        System.out.println("Однопотоково: сума цифр = " + sum);
+        System.out.println("Однопотоково: час = " + (end - start) + " мс");
+    }
 
-        long endSingle = System.currentTimeMillis();
-
-        System.out.println("Однопотоково: сума цифр = " + sumSingle);
-        System.out.println("Однопотоково: час = " + (endSingle - startSingle) + " мс");
-
-        // Багатопотоковий варіант
-        long startMulti = System.currentTimeMillis();
-
+    static void sumMultiThread(int[] array) {
+        long start = System.currentTimeMillis();
         ExecutorService executor = Executors.newFixedThreadPool(THREADS);
         List<Future<Long>> futures = new ArrayList<>();
+        int chunk = array.length / THREADS;
 
-        int chunk = SIZE / THREADS;
         for (int t = 0; t < THREADS; t++) {
             int from = t * chunk;
-            int to = (t == THREADS - 1) ? SIZE : from + chunk;
+            int to = (t == THREADS - 1) ? array.length : from + chunk;
             futures.add(executor.submit(new DigitSumTask(array, from, to)));
         }
 
-        long sumMulti = 0;
+        long sum = 0L;
         try {
             for (Future<Long> future : futures) {
-                sumMulti += future.get();
+                sum += future.get();
             }
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (ExecutionException | InterruptedException e) {
             e.printStackTrace();
+        } finally {
+            executor.shutdown();
         }
 
-        executor.shutdown();
-
-        long endMulti = System.currentTimeMillis();
-
-        System.out.println("Багатопотоково: сума цифр = " + sumMulti);
-        System.out.println("Багатопотоково: час = " + (endMulti - startMulti) + " мс");
+        long end = System.currentTimeMillis();
+        System.out.println("Багатопотоково: сума цифр = " + sum);
+        System.out.println("Багатопотоково: час = " + (end - start) + " мс");
     }
 }
