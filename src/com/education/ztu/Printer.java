@@ -9,25 +9,17 @@ public class Printer extends Thread {
 
     @Override
     public void run() {
-        while (true) {
-            synchronized (data) {
-                while (!data.ready) {
-                    try {
-                        data.wait();
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
-                        return;
-                    }
-                }
-
-                if (data.finished) {
+        try {
+            while (true) {
+                String line = data.take();
+                if (line.equals("exit")) {
                     System.out.println("Printer завершує роботу.");
                     return;
                 }
-
-                System.out.println("Printer: " + data.text);
-                data.ready = false;
+                System.out.println("Printer: " + line);
             }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
     }
 }
