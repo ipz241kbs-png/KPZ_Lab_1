@@ -1,10 +1,10 @@
 package com.education.ztu;
 
-public class ProgressionRunnable2 implements Runnable {
-
+public class ProgressionRunnable2 extends AbstractProgression {
     private static int result = 1;
 
-    private static boolean printNext() {
+    @Override
+    protected boolean printNext() {
         synchronized (ProgressionRunnable2.class) {
             if (result > 100) {
                 return false;
@@ -12,17 +12,6 @@ public class ProgressionRunnable2 implements Runnable {
             System.out.print(result + " ");
             result++;
             return true;
-        }
-    }
-
-    @Override
-    public void run() {
-        while (printNext()) {
-            try {
-                Thread.sleep(200);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
         }
     }
 }
